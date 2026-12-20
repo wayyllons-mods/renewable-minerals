@@ -261,7 +261,7 @@ public final class GeocyclerTests {
 
         // Drops: the block item carries no block entity data
         BlockState state = level.getBlockState(abs);
-        List<ItemStack> drops = Block.getDrops(state, level, abs, be);
+        List<ItemStack> drops = Block.getDrops(state, level, abs, be, null, ItemStack.EMPTY);
         check(helper, drops.size() == 1 && drops.getFirst().is(RMContent.GEOCYCLER_ITEM), "block should drop itself: " + drops);
         check(helper, !drops.getFirst().has(DataComponents.BLOCK_ENTITY_DATA), "dropped item must not carry block entity data");
 

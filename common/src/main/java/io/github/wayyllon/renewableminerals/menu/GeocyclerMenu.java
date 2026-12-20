@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -54,11 +53,11 @@ public class GeocyclerMenu extends AbstractContainerMenu {
         this.level = inventory.player.level();
         container.startOpen(inventory.player);
 
-        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_INPUT, INPUT_X, INPUT_Y,
+        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_INPUT, INPUT_X, INPUT_Y, Slot.Section.INPUT,
                 stack -> GeocyclingRecipes.isInput(this.level, stack)));
-        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_ADDITIVE, ADDITIVE_X, ADDITIVE_Y,
+        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_ADDITIVE, ADDITIVE_X, ADDITIVE_Y, Slot.Section.SECOND_INPUT,
                 stack -> GeocyclingRecipes.isAdditive(this.level, stack)));
-        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_OUTPUT, OUTPUT_X, OUTPUT_Y, stack -> false));
+        this.addSlot(new FilteredSlot(container, GeocyclerBlockEntity.SLOT_OUTPUT, OUTPUT_X, OUTPUT_Y, Slot.Section.RESULT, stack -> false));
         this.addStandardInventorySlots(inventory, 8, INVENTORY_Y);
         this.addDataSlots(data);
     }
@@ -156,7 +155,7 @@ public class GeocyclerMenu extends AbstractContainerMenu {
     public float getProgress() {
         int current = this.data.get(GeocyclerBlockEntity.DATA_PROGRESS);
         int total = this.data.get(GeocyclerBlockEntity.DATA_TOTAL_TIME);
-        return total != 0 && current != 0 ? Mth.clamp((float) current / total, 0.0F, 1.0F) : 0.0F;
+        return total != 0 && current != 0 ? Math.clamp((float) current / total, 0.0F, 1.0F) : 0.0F;
     }
 
     public int getChargeUses() {
@@ -198,8 +197,9 @@ public class GeocyclerMenu extends AbstractContainerMenu {
     private static class FilteredSlot extends Slot {
         private final Predicate<ItemStack> filter;
 
-        FilteredSlot(Container container, int slot, int x, int y, Predicate<ItemStack> filter) {
-            super(container, slot, x, y);
+        FilteredSlot(Container container, int slot, int x, int y, Slot.Section section, Predicate<ItemStack> filter) {
+            // 26.4: slots carry a section (used by screens for keyboard tab order)
+            super(container, slot, x, y, section);
             this.filter = filter;
         }
 

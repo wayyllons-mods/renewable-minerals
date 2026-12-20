@@ -79,9 +79,10 @@ public final class GeocyclerFluidTests {
                 check(helper, water == (isSide ? 100 * MB : 0), f + "water via " + side + " = " + water);
             }
             check(helper, be.getAdditiveTank().isEmpty(), f + "simulated inserts must not change the tanks");
-            // Flowing variants never enter a tank (Fabric's FluidVariant.of already maps them to the source fluid)
-            check(helper, !be.getAdditiveTank().accepts(Fluids.LAVA) && !be.getAdditiveTank().accepts(Fluids.FLOWING_WATER)
-                    && !be.getAdditiveTank().accepts(Fluids.EMPTY), f + "flowing/empty fluids must be refused");
+            // Lava and the empty fluid never enter the additive tank (26.4 has no separate flowing fluids any more:
+            // flowing water is a state of Fluids.WATER, so there is no flowing fluid id left to refuse)
+            check(helper, !be.getAdditiveTank().accepts(Fluids.LAVA)
+                    && !be.getAdditiveTank().accepts(Fluids.EMPTY), f + "lava/empty fluids must be refused");
 
             // Real inserts: a quarter bucket each, through the back and both sides, all into the one additive tank
             check(helper, ACCESS.insert(level, pos, back, Fluids.WATER, 250 * MB, true) == 250 * MB, f + "water into the back");
@@ -187,7 +188,7 @@ public final class GeocyclerFluidTests {
         CompoundTag picked = output.buildResult();
         check(helper, picked.isEmpty(), "pick-block data must not carry tank contents: " + picked);
 
-        List<ItemStack> drops = Block.getDrops(level.getBlockState(pos), level, pos, be);
+        List<ItemStack> drops = Block.getDrops(level.getBlockState(pos), level, pos, be, null, ItemStack.EMPTY);
         check(helper, drops.size() == 1 && drops.getFirst().is(RMContent.GEOCYCLER_ITEM) && !drops.getFirst().has(DataComponents.BLOCK_ENTITY_DATA),
                 "drop must be a plain Geocycler: " + drops);
 

@@ -89,7 +89,7 @@ public class GeocyclerBlockEntity extends BaseContainerBlockEntity implements Wo
      * block is gone (stale pipe caches).
      */
     private final GeocyclerFluidTank additiveTank = new GeocyclerFluidTank(
-            fluid -> !this.isRemoved() && GeocyclingRecipes.isSingleAdditive(this.level, new ItemStack(fluid.getBucket())), this::setChanged);
+            fluid -> !this.isRemoved() && GeocyclingRecipes.isSingleAdditive(this.level, new ItemStack(GeocyclerFluidTank.bucketItem(fluid))), this::setChanged);
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override

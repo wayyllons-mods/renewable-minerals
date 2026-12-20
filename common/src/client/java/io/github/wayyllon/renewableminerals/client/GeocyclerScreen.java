@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -120,8 +120,8 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
     // ---------------------------------------------------------------- background
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = this.leftPos;
         int y = this.topPos;
         drawPanel(graphics, x, y, this.imageWidth, this.imageHeight);
@@ -144,10 +144,10 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
         drawInset(graphics, x + RECIPES_X - 1, y + RECIPES_Y - 1, RECIPES_COLUMNS * RECIPE_W + 2, SCROLL_AREA_H + 2);
         drawInset(graphics, x + SCROLLER_X - 1, y + SCROLLER_Y - 1, SCROLLER_W + 2, SCROLL_AREA_H + 2);
         int scrollY = (int) ((SCROLL_AREA_H - SCROLLER_H) * this.scrollOffs);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE,
+        graphics.blitSprite(GuiPipeline.TEXTURED, this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE,
                 x + SCROLLER_X, y + SCROLLER_Y + scrollY, SCROLLER_W, SCROLLER_H);
 
-        this.extractRecipeButtons(graphics, mouseX, mouseY);
+        this.extractRecipeButtons(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     /** Framed vertical bar that fills from the bottom with remaining/max charge; empty (frame only) without charge. */
@@ -221,7 +221,7 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
             } else {
                 sprite = RECIPE_SPRITE;
             }
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, bx, by, RECIPE_W, RECIPE_H);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, bx, by, RECIPE_W, RECIPE_H);
             graphics.item(holder.value().resultStack(), bx, by + 1);
             graphics.itemDecorations(this.font, holder.value().resultStack(), bx, by + 1);
             if (holder.value().needsAdditive()) {
@@ -272,8 +272,8 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
     // ---------------------------------------------------------------- labels & tooltips
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         GeocyclerStatus status = this.menu.getStatus();
         if (status.isStalled()) {
             // Full-width line between the machine area and the "Inventory" label
@@ -281,9 +281,15 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
         }
     }
 
+    // 26.4: AbstractContainerScreen no longer has an extractTooltip hook (slot tooltips come from the slot widgets),
+    // so the screen's own tooltips are queued after the rest of the screen has been extracted.
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        this.extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    private void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         List<RecipeHolder<GeocyclingRecipe>> recipes = this.menu.getVisibleRecipes();
         for (int i = this.startIndex; i < this.startIndex + VISIBLE && i < recipes.size(); i++) {
             int bx = this.buttonX(i);
@@ -336,7 +342,7 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
             if (event.x() >= bx && event.y() >= by && event.x() < bx + RECIPE_W && event.y() < by + RECIPE_H) {
                 int global = this.menu.getRecipeIndex(recipes.get(i));
                 if (this.menu.clickMenuButton(this.minecraft.player, global)) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                     this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, global);
                     return true;
                 }
@@ -354,7 +360,7 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (this.scrolling && this.isScrollBarActive()) {
             int top = this.topPos + SCROLLER_Y;
-            this.scrollOffs = Mth.clamp(((float) event.y() - top - SCROLLER_H / 2.0F) / (SCROLL_AREA_H - SCROLLER_H), 0.0F, 1.0F);
+            this.scrollOffs = Math.clamp(((float) event.y() - top - SCROLLER_H / 2.0F) / (SCROLL_AREA_H - SCROLLER_H), 0.0F, 1.0F);
             this.startIndex = (int) (this.scrollOffs * this.getOffscreenRows() + 0.5) * RECIPES_COLUMNS;
             return true;
         }
@@ -374,7 +380,7 @@ public class GeocyclerScreen extends AbstractContainerScreen<GeocyclerMenu> {
         }
         if (this.isScrollBarActive()) {
             int rows = this.getOffscreenRows();
-            this.scrollOffs = Mth.clamp(this.scrollOffs - (float) scrollY / rows, 0.0F, 1.0F);
+            this.scrollOffs = Math.clamp(this.scrollOffs - (float) scrollY / rows, 0.0F, 1.0F);
             this.startIndex = (int) (this.scrollOffs * rows + 0.5) * RECIPES_COLUMNS;
         }
         return true;

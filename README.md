@@ -1,6 +1,6 @@
 # Renewable Minerals
 
-A small Minecraft **26.3** mod for **Fabric** and **NeoForge** (MultiLoader layout). It adds one block, the
+A small Minecraft **26.4** mod for **Fabric** and **NeoForge** (MultiLoader layout). It adds one block, the
 **Geocycler**: a machine that turns common stones into other, otherwise non-renewable or hard-to-farm
 minerals. It needs no fuel and runs on its own, and some recipes also need an additive.
 
@@ -126,7 +126,9 @@ Java 25 is installed, Gradle downloads one through the foojay toolchain resolver
 To run the game tests, use `./gradlew :fabric:runGametest` and `./gradlew :neoforge:runGameTestServer`. The tests
 live in `common/src/gametest`. They are wired up in separate dev-only test mods, so they never ship in the jars.
 The pipe integration test uses [Pipster](https://modrinth.com/mod/pipster) from Modrinth's maven as a test-only
-dependency of the game-test source sets. It is neither bundled nor required.
+dependency of the game-test source sets. It is neither bundled nor required. Pipster has no 26.4 build yet, so for
+now the test only compiles against the 26.3 build and skips itself at runtime (see `pipster_at_runtime` in
+`gradle.properties`).
 `./gradlew :fabric:runClientGametest` starts a headless client (SDL offscreen driver, needs an EGL-capable driver
 such as Mesa) that opens the Geocycler screen and selects a recipe with the mouse; screenshots go to
 `fabric/runs/clientGametest/screenshots`.

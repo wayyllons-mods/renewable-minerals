@@ -141,11 +141,16 @@ public final class GeocyclerFluidTank {
 
     /** The fluid's bucket item, or air for fluids without one (and for flowing fluids). */
     public static Item bucketOf(Fluid fluid) {
-        return isPlainSource(fluid) ? fluid.getBucket() : Items.AIR;
+        return isPlainSource(fluid) ? bucketItem(fluid) : Items.AIR;
     }
 
     /** A source fluid with a bucket item. Flowing variants are refused so each tank only ever holds one fluid id. */
     private static boolean isPlainSource(Fluid fluid) {
-        return fluid != Fluids.EMPTY && fluid.defaultFluidState().isSource() && fluid.getBucket() != Items.AIR;
+        return fluid != Fluids.EMPTY && fluid.defaultFluidState().isSource() && bucketItem(fluid) != Items.AIR;
+    }
+
+    /** 26.4: {@link Fluid#getBucket()} is now an item registry key; resolve it (unknown keys resolve to air). */
+    public static Item bucketItem(Fluid fluid) {
+        return BuiltInRegistries.ITEM.getValue(fluid.getBucket());
     }
 }

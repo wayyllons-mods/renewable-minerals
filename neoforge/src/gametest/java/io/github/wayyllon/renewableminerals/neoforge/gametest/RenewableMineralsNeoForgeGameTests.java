@@ -1,5 +1,6 @@
 package io.github.wayyllon.renewableminerals.neoforge.gametest;
 
+import com.mojang.logging.LogUtils;
 import io.github.wayyllon.renewableminerals.gametest.GeocyclerFluidTests;
 import io.github.wayyllon.renewableminerals.gametest.GeocyclerTests;
 import io.github.wayyllon.renewableminerals.gametest.PipsterIntegrationTests;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -40,6 +42,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @Mod(RenewableMineralsNeoForgeGameTests.MOD_ID)
 public class RenewableMineralsNeoForgeGameTests {
     public static final String MOD_ID = "renewable_minerals_gametest";
+    private static boolean pipsterSkipLogged;
 
     public RenewableMineralsNeoForgeGameTests(IEventBus modBus) {
         GeocyclerTests.ACCESS = new NeoForgeCapabilityAccess();
@@ -70,7 +73,15 @@ public class RenewableMineralsNeoForgeGameTests {
     private static Map<String, GeocyclerTests.Spec> allTests() {
         Map<String, GeocyclerTests.Spec> all = new LinkedHashMap<>(GeocyclerTests.TESTS);
         all.putAll(GeocyclerFluidTests.TESTS);
-        all.putAll(PipsterIntegrationTests.TESTS);
+        // Pipster is only on the runtime classpath when a build for this Minecraft version exists (pipster_at_runtime
+        // in gradle.properties; none for 26.4 yet). Without it the pipe test is not registered (skipped) and
+        // PipsterIntegrationTests, which links against Pipster, is never loaded.
+        if (ModList.get().isLoaded("pipster")) {
+            all.putAll(PipsterIntegrationTests.TESTS);
+        } else if (!pipsterSkipLogged) {
+            pipsterSkipLogged = true;
+            LogUtils.getLogger().warn("SKIPPED PipsterIntegrationTests: Pipster is not installed");
+        }
         return all;
     }
 

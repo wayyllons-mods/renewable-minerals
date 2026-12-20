@@ -48,7 +48,10 @@ dependencies {
     commonClientJava(project(path: ':common', configuration: 'commonClientJava'))
     // Pipster pipes, for the pipe integration game tests only: never in the main source set, never in the jar.
     gametestCompileOnly("maven.modrinth:pipster:${pipster_fabric_version}") { transitive = false }
-    gametestRuntimeOnly("maven.modrinth:pipster:${pipster_fabric_version}") { transitive = false }
+    // Only when the Pipster build matches this Minecraft version (see pipster_at_runtime in gradle.properties)
+    if (pipster_at_runtime.toBoolean()) {
+        gametestRuntimeOnly("maven.modrinth:pipster:${pipster_fabric_version}") { transitive = false }
+    }
 }
 
 loom {
